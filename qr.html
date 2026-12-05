@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlowCare Pro — Dijital Erişim</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, #571E32 0%, #8C3F58 55%, #B9667F 100%);
+      color: #FFF5F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(87, 30, 50, 0.92);
+      border: 1.5px solid rgba(255, 228, 236, 0.45);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .uni {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #FFE4EC;
+      background: rgba(140, 63, 88, 0.75);
+      border: 1px solid rgba(255, 228, 236, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+    .meta {
+      font-size: 13.5px;
+      color: #FFE4EC;
+      opacity: 0.9;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 16px;
+      text-decoration: none;
+      text-align: left;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      margin-bottom: 14px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-yt {
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      border: 1.5px solid #FCA5A5;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.35);
+    }
+    .btn-gh {
+      background: linear-gradient(135deg, #B9667F 0%, #8C3F58 100%);
+      border: 1.5px solid #FFE4EC;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(140, 63, 88, 0.35);
+    }
+    .icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .btn-sub {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #F3D5DE;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="uni">TGÜ NİKSAR MYO · MESLEKİ ÇÖZÜMLEME</div>
+    <h1>GlowCare Pro — Akıllı Cilt Bakım Takip Sistemi</h1>
+    <p class="meta">Dila Gezer · 254309045<br>Lütfen incelemek istediğiniz bağlantıyı seçin:</p>
+
+    <a class="btn btn-yt" href="https://www.youtube.com/watch?v=jw2Z88OB-g8" target="_blank" rel="noopener noreferrer">
+      <div class="icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="btn-title">YouTube Tanıtım Videosu</div>
+        <div class="btn-sub">Sesli & animasyonlu proje tanıtımını izle</div>
+      </div>
+    </a>
+
+    <a class="btn btn-gh" href="https://github.com/dila-gezer/dila-gezer" target="_blank" rel="noopener noreferrer">
+      <div class="icon-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.18-.02-2.14-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.06.79 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="btn-title">GitHub Kaynak Kodları</div>
+        <div class="btn-sub">FastAPI backend, 8 tablo DB & APK dosyaları</div>
+      </div>
+    </a>
+
+    <div class="footer">Öğr. Gör. Muhammet Esat ÖZDAĞ · Koridor Sergisi</div>
+  </main>
+</body>
+</html>

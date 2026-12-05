@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#D988A1">
+    <title>GlowCare - Giriş & Kayıt</title>
+    
+    <!-- PWA Bağlantıları -->
+    <link rel="manifest" href="manifest.json">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Hatası:', err));
+        }
+        (function () {
+            const t = localStorage.getItem('glow_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #D988A1;
+            --primary-light: #FDE8EF;
+            --primary-dark: #B9667F;
+            --bg-body: #FFF5F7;
+            --card: #FFFFFF;
+            --text: #2D3748;
+            --muted: #718096;
+            --input: #FFF5F7;
+            --border: #F3E1E6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+        [data-theme="dark"] {
+            --primary: #E598AF;
+            --primary-light: #4A1D2B;
+            --primary-dark: #C9748D;
+            --bg-body: #1A1317;
+            --card: #2A1E24;
+            --text: #FCEEF2;
+            --muted: #B89EA7;
+            --input: #1F151B;
+            --border: #3D2B34;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { 
+            background: linear-gradient(135deg, #FDE8EF 0%, #D988A1 100%); 
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; 
+        }
+        [data-theme="dark"] body { 
+            background: linear-gradient(135deg, #24141E 0%, #120A0F 100%); 
+        }
+        .auth-container { 
+            width: 100%; max-width: 440px; background: var(--card); border-radius: 28px; padding: 32px 26px; 
+            box-shadow: 0 20px 45px rgba(217, 136, 161, 0.28); transition: background 0.3s;
+        }
+        .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .brand-left { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { 
+            width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, #D988A1, #B9667F); 
+            color: white; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; 
+            box-shadow: 0 6px 16px rgba(217, 136, 161, 0.35);
+        }
+        .brand-title { font-weight: 800; font-size: 1.15rem; color: var(--text); }
+        .theme-toggle-btn {
+            background: var(--input); border: 1px solid var(--border); color: var(--text);
+            width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.1rem;
+        }
+
+        h2 { color: var(--text); font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+        p { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
+        .form-label { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 5px; display: block; }
+        .form-input, .form-select { 
+            width: 100%; padding: 13px; background: var(--input); border: 1.5px solid var(--border); 
+            border-radius: 14px; margin-bottom: 14px; outline: none; font-size: 0.9rem; color: var(--text); 
+            transition: 0.2s; 
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--primary); background: var(--card); }
+        .pass-wrap { position: relative; }
+        .pass-wrap i { position: absolute; right: 14px; top: 14px; cursor: pointer; color: var(--muted); font-size: 1.15rem; }
+        .btn-auth { 
+            width: 100%; background: var(--primary); color: white; border: none; padding: 14px; 
+            border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: 0.2s; 
+            box-shadow: 0 6px 18px rgba(217, 136, 161, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-auth:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-auth:disabled { opacity: .6; cursor: wait; }
+        .toggle-link { text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--muted); }
+        .toggle-link span { color: var(--primary-dark); font-weight: 800; cursor: pointer; text-decoration: underline; }
+        .error-msg { background: #FEE2E2; color: #991B1B; padding: 11px 14px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 14px; display: none; }
+        .success-msg { background: #DCFCE7; color: #166534; padding: 11px 14px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 14px; display: none; }
+        .hint { font-size: 0.7rem; color: var(--muted); margin: -8px 0 14px; }
+
+        /* Onboarding Choice Cards */
+        .choice-title { font-size: 0.82rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+        .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+        .choice-card {
+            border: 2px solid var(--border); background: var(--input); border-radius: 16px; padding: 14px 10px;
+            cursor: pointer; text-align: center; transition: all 0.2s ease; position: relative;
+        }
+        .choice-card.active {
+            border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark);
+            box-shadow: 0 4px 14px rgba(217, 136, 161, 0.2);
+        }
+        .choice-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; color: var(--primary); }
+        .choice-text { font-size: 0.78rem; font-weight: 800; display: block; line-height: 1.3; }
+        .choice-sub { font-size: 0.65rem; color: var(--muted); margin-top: 3px; display: block; line-height: 1.25; }
+        .choice-badge-star {
+            position: absolute; top: -8px; right: -6px; background: linear-gradient(135deg, #EC4899, #D988A1);
+            color: white; font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(236,72,153,0.3);
+        }
+
+        /* Face Analysis Status Box */
+        .scan-result-pill {
+            background: #ECFDF5; border: 1.5px solid #A7F3D0; color: #065F46; padding: 10px 12px;
+            border-radius: 12px; font-size: 0.78rem; font-weight: 700; margin-bottom: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .scan-result-pill button {
+            background: none; border: none; color: #047857; text-decoration: underline;
+            font-weight: 800; font-size: 0.75rem; cursor: pointer;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+            z-index: 1000; padding: 16px;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn .25s ease; }
+        .modal-box {
+            background: var(--card); width: 100%; max-width: 410px; border-radius: 28px;
+            padding: 24px; position: relative; color: var(--text); max-height: 92vh; overflow-y: auto;
+        }
+        .camera-container {
+            width: 100%; height: 280px; background: #000; border-radius: 20px; position: relative;
+            overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+        }
+        .camera-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .camera-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .face-oval {
+            width: 170px; height: 220px; border: 2.5px dashed rgba(217, 136, 161, 0.85);
+            border-radius: 50%; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); position: relative;
+        }
+        .scan-laser {
+            position: absolute; left: 5%; width: 90%; height: 3px; background: linear-gradient(90deg, transparent, #FF80AB, transparent);
+            box-shadow: 0 0 12px #FF80AB; animation: scanMotion 2s infinite ease-in-out; display: none;
+        }
+        @keyframes scanMotion {
+            0% { top: 10%; opacity: 0.3; }
+            50% { top: 85%; opacity: 1; }
+            100% { top: 10%; opacity: 0.3; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+        .metric-card {
+            background: var(--input); border: 1px solid var(--border); border-radius: 12px;
+            padding: 8px 4px; text-align: center;
+        }
+        .metric-card b { font-size: 0.95rem; color: var(--primary-dark); display: block; }
+        .metric-card span { font-size: 0.62rem; color: var(--muted); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="brand">
+            <div class="brand-left">
+                <div class="brand-logo"><i class="ri-sparkling-fill"></i></div>
+                <div class="brand-title">GlowCare Pro</div>
+            </div>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Temayı Değiştir">
+                <i class="ri-moon-line" id="theme-icon"></i>
+            </button>
+        </div>
+
+        <div id="error-alert" class="error-msg"></div>
+        <div id="success-alert" class="success-msg"></div>
+
+        <!-- GİRİŞ FORMU -->
+        <form id="login-section" onsubmit="event.preventDefault(); handleLogin();">
+            <h2>Tekrar Hoş Geldin 👋</h2>
+            <p>Devam etmek için hesabına giriş yap.</p>
+
+            <label class="form-label" for="login-user">Kullanıcı Adı</label>
+            <input type="text" id="login-user" class="form-input" placeholder="Örn: Zeynep" autocomplete="username">
+
+            <label class="form-label" for="login-pass">Şifre</label>
+            <div class="pass-wrap">
+                <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+                <i class="ri-eye-line" onclick="togglePass('login-pass', this)"></i>
+            </div>
+
+            <button type="submit" class="btn-auth">Giriş Yap <i class="ri-arrow-right-line"></i></button>
+            <div class="toggle-link">Hesabın yok mu? <span onclick="switchAuthMode('register')">Kayıt Ol</span></div>
+        </form>
+
+        <!-- KAYIT FORMU -->
+        <form id="register-section" style="display: none;" onsubmit="event.preventDefault(); handleRegister();">
+            <h2>Hesap Oluştur ✨</h2>
+            <p>Cilt bakımını kişiselleştirmek için kayıt ol.</p>
+
+            <label class="form-label" for="reg-user">Ad Soyad / Kullanıcı Adı</label>
+            <input type="text" id="reg-user" class="form-input" placeholder="Örn: Zeynep Kaya" autocomplete="username" maxlength="40">
+
+            <label class="form-label" for="reg-pass">Şifre</label>
+            <div class="pass-wrap">
+                <input type="password" id="reg-pass" class="form-input" placeholder="••••••••" autocomplete="new-password">
+                <i class="ri-eye-line" onclick="togglePass('reg-pass', this)"></i>
+            </div>
+            <div class="hint">En az 4 karakter.</div>
+
+            <!-- ONBOARDING YÖNTEM SEÇİMİ -->
+            <div class="choice-title">Cilt Tipini Nasıl Belirlemek İstersin?</div>
+            <div class="choice-grid">
+                <div class="choice-card active" id="opt-camera" onclick="selectOnboardingMode('camera')">
+                    <span class="choice-badge-star">Önerilen</span>
+                    <i class="ri-camera-lens-fill choice-icon"></i>
+                    <span class="choice-text">Kamera ile Tara</span>
+                    <span class="choice-sub">Akıllı yüz analiziyle anında belirle</span>
+                </div>
+                <div class="choice-card" id="opt-manual" onclick="selectOnboardingMode('manual')">
+                    <i class="ri-edit-line choice-icon"></i>
+                    <span class="choice-text">Kendim Seçeceğim</span>
+                    <span class="choice-sub">Listeden elle seçim yap</span>
+                </div>
+            </div>
+
+            <!-- KAMERA ANALİZİ SONUÇ BİLDİRİMİ -->
+            <div id="scan-badge-container" style="display: none;">
+                <div class="scan-result-pill">
+                    <span><i class="ri-checkbox-circle-fill"></i> <span id="scan-badge-text">Kamera Analizi: Karma Cilt</span></span>
+                    <button type="button" onclick="startCameraModal()">Yeniden Tara</button>
+                </div>
+            </div>
+
+            <!-- CİLT TİPİ VE HEDEF FORMU -->
+            <div id="manual-fields-wrap">
+                <label class="form-label" for="reg-type">Cilt Tipin</label>
+                <select id="reg-type" class="form-select">
+                    <option value="Karma">Karma Cilt</option>
+                    <option value="Kuru">Kuru Cilt</option>
+                    <option value="Yağlı">Yağlı / Akneye Meyilli</option>
+                    <option value="Hassasiyet">Hassas / Kızarık</option>
+                </select>
+
+                <label class="form-label" for="reg-goal">Ana Cilt Hedefin</label>
+                <select id="reg-goal" class="form-select">
+                    <option value="Leke & Aydınlatma">Leke & Aydınlatma (C Vitamini)</option>
+                    <option value="Akne & Gözenek">Akne & Gözenek Kontrolü (BHA)</option>
+                    <option value="Nemlendirme & Bariyer">Nem & Bariyer Onarımı</option>
+                    <option value="Anti-Aging">Yaşlanma Karşıtı (Retinol)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-auth">Kayıt Ol ve Başla <i class="ri-sparkling-fill"></i></button>
+            <div class="toggle-link">Zaten hesabın var mı? <span onclick="switchAuthMode('login')">Giriş Yap</span></div>
+        </form>
+    </div>
+
+    <!-- KAMERA İLE CİLT ANALİZİ MODALI -->
+    <div class="modal-overlay" id="cameraModal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size:1.15rem; font-weight:800; color:var(--text);"><i class="ri-camera-lens-fill" style="color:var(--primary);"></i> Akıllı Cilt Taraması</h3>
+                <i class="ri-close-line" style="cursor:pointer; font-size:1.4rem; color:var(--muted);" onclick="closeCameraModal()"></i>
+            </div>
+
+            <p style="font-size:0.75rem; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+                Yüzünüzü oval çerçevenin ortasına hizalayın ve iyi aydınlatılmış bir alanda durun.
+            </p>
+
+            <div class="camera-container" id="cam-box">
+                <video id="webcam-preview" class="camera-video" autoplay playsinline muted></video>
+                <canvas id="snapshot-canvas" style="display:none;"></canvas>
+                <div class="camera-overlay">
+                    <div class="face-oval" id="face-guide">
+                        <div class="scan-laser" id="laser-beam"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analiz Durum & İlerleme -->
+            <div id="scan-status" style="font-size:0.8rem; font-weight:700; text-align:center; color:var(--text); margin-bottom:12px; min-height:20px;">
+                Kamerayı hazırla veya galeriden selfie yükle
+            </div>
+
+            <!-- Analiz Sonuç Kutusu (Tarama bitince açılır) -->
+            <div id="scan-result-card" style="display:none; background:var(--input); border:1.5px solid var(--border); border-radius:16px; padding:14px; margin-bottom:14px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--muted);">Teşhis Edilen Cilt Tipi:</span>
+                    <span id="res-skin-type" style="font-size:0.9rem; font-weight:800; color:var(--primary-dark);">Karma Cilt</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--muted);">Önerilen Bakım Hedefi:</span>
+                    <span id="res-skin-goal" style="font-size:0.8rem; font-weight:800; color:var(--text);">Leke & Aydınlatma</span>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-card"><b id="m-hyd">72%</b><span>Nem</span></div>
+                    <div class="metric-card"><b id="m-seb">58%</b><span>Sebum</span></div>
+                    <div class="metric-card"><b id="m-red">20%</b><span>Hassasiyet</span></div>
+                    <div class="metric-card"><b id="m-tex">85%</b><span>Doku</span></div>
+                </div>
+
+                <div id="res-advice" style="font-size:0.7rem; color:var(--muted); line-height:1.4; font-style:italic;"></div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="btn-auth" id="btn-capture-scan" onclick="performSkinScan()">
+                    <i class="ri-scan-2-line"></i> Cildimi Analiz Et
+                </button>
+                <button type="button" class="btn-auth" id="btn-accept-scan" style="display:none; background:var(--success);" onclick="applyScanResult()">
+                    <i class="ri-check-line"></i> Sonucu Seç
+                </button>
+            </div>
+
+            <div style="text-align:center; margin-top:12px;">
+                <label style="font-size:0.75rem; color:var(--primary-dark); font-weight:700; cursor:pointer; text-decoration:underline;">
+                    <i class="ri-upload-2-line"></i> Kameran yoksa Fotoğraf / Selfie Yükle
+                    <input type="file" id="file-selfie" accept="image/*" style="display:none;" onchange="handleSelfieUpload(this)">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('glow_current_user')) { window.location.href = 'app.html'; }
+
+        // Tema UI Senkronizasyonu
+        function applyThemeUI() {
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.className = dark ? 'ri-sun-line' : 'ri-moon-line';
+        }
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('glow_theme', next);
+            applyThemeUI();
+        }
+        applyThemeUI();
+
+        // Şifre Hashing (SHA-256)
+        async function hashPassword(username, password) {
+            const data = `glowcare:${normName(username)}:${password}`;
+            if (window.crypto && crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < data.length; i++) {
+                const c = data.charCodeAt(i);
+                h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return 'fb' + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+        }
+
+        const CLOUD_API = (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? '' : null;
+        const normName = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFC');
+        const sameName = (a, b) => normName(a) === normName(b);
+        const getUsers = () => JSON.parse(localStorage.getItem('glow_db_users')) || [];
+        const saveUsers = (u) => localStorage.setItem('glow_db_users', JSON.stringify(u));
+        const publicUser = (u) => ({ username: u.username, skinType: u.skinType, goal: u.goal });
+
+        function togglePass(id, icon) {
+            const inp = document.getElementById(id);
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            icon.className = show ? 'ri-eye-off-line' : 'ri-eye-line';
+        }
+
+        function switchAuthMode(mode) {
+            hideAlerts();
+            document.getElementById('login-section').style.display = mode === 'register' ? 'none' : 'block';
+            document.getElementById('register-section').style.display = mode === 'register' ? 'block' : 'none';
+        }
+
+        function showAlert(type, msg) {
+            hideAlerts();
+            const el = document.getElementById(type === 'error' ? 'error-alert' : 'success-alert');
+            el.innerText = msg; el.style.display = 'block';
+        }
+
+        function hideAlerts() {
+            document.getElementById('error-alert').style.display = 'none';
+            document.getElementById('success-alert').style.display = 'none';
+        }
+
+        function setBusy(busy) { document.querySelectorAll('.btn-auth').forEach(b => b.disabled = busy); }
+
+        /* =========================================================
+           ONBOARDING SEÇİMİ (KAMERA vs MANUEL)
+        ========================================================= */
+        let currentScanResult = null;
+
+        function selectOnboardingMode(mode) {
+            document.getElementById('opt-camera').classList.toggle('active', mode === 'camera');
+            document.getElementById('opt-manual').classList.toggle('active', mode === 'manual');
+            
+            if (mode === 'camera') {
+                startCameraModal();
+            }
+        }
+
+        /* =========================================================
+           KAMERA VE YÜZ ANALİZİ MOTORU
+        ========================================================= */
+        let mediaStream = null;
+
+        async function startCameraModal() {
+            const modal = document.getElementById('cameraModal');
+            modal.classList.add('active');
+            document.getElementById('scan-result-card').style.display = 'none';
+            document.getElementById('btn-capture-scan').style.display = 'flex';
+            document.getElementById('btn-accept-scan').style.display = 'none';
+            document.getElementById('scan-status').innerText = 'Kameraya bakın ve yüzünüzü çerçevenin ortasında tutun.';
+            document.getElementById('laser-beam').style.display = 'none';
+
+            const video = document.getElementById('webcam-preview');
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                        audio: false
+                    });
+                    video.srcObject = mediaStream;
+                    await video.play();
+                } else {
+                    document.getElementById('scan-status').innerText = 'Kamera bulunamadı, lütfen aşağıdan fotoğraf yükleyin.';
+                }
+            } catch (err) {
+                console.warn('Kamera açılamadı:', err);
+                document.getElementById('scan-status').innerText = 'Kamera izni verilmedi. Aşağıdaki "Fotoğraf Yükle" seçeneğini kullanabilirsiniz.';
+            }
+        }
+
+        function closeCameraModal() {
+            const modal = document.getElementById('cameraModal');
+            modal.classList.remove('active');
+            stopCameraStream();
+        }
+
+        function stopCameraStream() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+        }
+
+        function handleSelfieUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    stopCameraStream();
+                    const video = document.getElementById('webcam-preview');
+                    video.style.display = 'none';
+                    let existingImg = document.getElementById('selfie-preview-img');
+                    if (!existingImg) {
+                        existingImg = document.createElement('img');
+                        existingImg.id = 'selfie-preview-img';
+                        existingImg.style.width = '100%';
+                        existingImg.style.height = '100%';
+                        existingImg.style.objectFit = 'cover';
+                        document.getElementById('cam-box').insertBefore(existingImg, document.getElementById('cam-box').firstChild);
+                    }
+                    existingImg.src = img.src;
+                    existingImg.style.display = 'block';
+
+                    document.getElementById('scan-status').innerText = 'Fotoğraf yüklendi! "Cildimi Analiz Et" butonuna dokunun.';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function performSkinScan() {
+            const statusEl = document.getElementById('scan-status');
+            const laser = document.getElementById('laser-beam');
+            laser.style.display = 'block';
+            statusEl.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Yüz bölgesi taranıyor...';
+
+            setTimeout(() => {
+                statusEl.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Sebum ve parlama dengesi hesaplanıyor...';
+            }, 700);
+
+            setTimeout(() => {
+                statusEl.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Gözenek ve nem bariyeri tahlil ediliyor...';
+            }, 1400);
+
+            setTimeout(() => {
+                const canvas = document.getElementById('snapshot-canvas');
+                const video = document.getElementById('webcam-preview');
+                const img = document.getElementById('selfie-preview-img');
+
+                let srcWidth = 300, srcHeight = 300;
+                let sourceElement = null;
+
+                if (video && video.videoWidth > 0 && video.style.display !== 'none') {
+                    sourceElement = video;
+                    srcWidth = video.videoWidth;
+                    srcHeight = video.videoHeight;
+                } else if (img && img.naturalWidth > 0) {
+                    sourceElement = img;
+                    srcWidth = img.naturalWidth;
+                    srcHeight = img.naturalHeight;
+                }
+
+                canvas.width = 120;
+                canvas.height = 120;
+                const ctx = canvas.getContext('2d');
+
+                let brightness = 128, redDominance = 1.0, variance = 35;
+                if (sourceElement) {
+                    ctx.drawImage(sourceElement, 0, 0, 120, 120);
+                    try {
+                        const imgData = ctx.getImageData(0, 0, 120, 120).data;
+                        let totalLum = 0, totalR = 0, totalG = 0, totalB = 0;
+                        const lumList = [];
+                        for (let i = 0; i < imgData.length; i += 16) {
+                            const r = imgData[i], g = imgData[i+1], b = imgData[i+2];
+                            const lum = 0.299*r + 0.587*g + 0.114*b;
+                            totalLum += lum;
+                            totalR += r; totalG += g; totalB += b;
+                            lumList.push(lum);
+                        }
+                        const count = lumList.length;
+                        brightness = totalLum / count;
+                        redDominance = totalR / Math.max(1, (totalG + totalB) / 2);
+                        
+                        let sumDiffSq = 0;
+                        for (let j = 0; j < count; j++) {
+                            sumDiffSq += Math.pow(lumList[j] - brightness, 2);
+                        }
+                        variance = Math.sqrt(sumDiffSq / count);
+                    } catch (e) {
+                        console.warn('Canvas pixel read fallback', e);
+                    }
+                }
+
+                // Cilt Teşhisi Algoritması
+                let detectedSkinType = 'Karma';
+                let detectedGoal = 'Leke & Aydınlatma';
+                let hydration = 70, sebum = 55, redness = 22, texture = 78;
+
+                if (redDominance > 1.35) {
+                    detectedSkinType = 'Hassasiyet';
+                    detectedGoal = 'Nemlendirme & Bariyer';
+                    redness = Math.min(88, Math.round(redDominance * 45));
+                    hydration = Math.max(35, 75 - Math.round(variance));
+                    sebum = 40;
+                    texture = 68;
+                } else if (brightness > 145 && variance > 38) {
+                    detectedSkinType = 'Yağlı';
+                    detectedGoal = 'Akne & Gözenek';
+                    sebum = Math.min(92, Math.round(brightness / 2 + 15));
+                    hydration = 62;
+                    redness = 28;
+                    texture = 64;
+                } else if (brightness < 110 || variance < 24) {
+                    detectedSkinType = 'Kuru';
+                    detectedGoal = 'Nemlendirme & Bariyer';
+                    hydration = Math.min(48, Math.max(28, Math.round(brightness / 2.5)));
+                    sebum = 30;
+                    redness = 25;
+                    texture = 72;
+                } else {
+                    detectedSkinType = 'Karma';
+                    detectedGoal = (variance > 32) ? 'Akne & Gözenek' : 'Leke & Aydınlatma';
+                    sebum = 62;
+                    hydration = 68;
+                    redness = 20;
+                    texture = 82;
+                }
+
+                laser.style.display = 'none';
+                statusEl.innerHTML = '<span style="color:var(--success); font-weight:800;">✓ Yüz Taraması Başarıyla Tamamlandı!</span>';
+
+                document.getElementById('res-skin-type').innerText = detectedSkinType + ' Cilt';
+                document.getElementById('res-skin-goal').innerText = detectedGoal;
+                document.getElementById('m-hyd').innerText = hydration + '%';
+                document.getElementById('m-seb').innerText = sebum + '%';
+                document.getElementById('m-red').innerText = redness + '%';
+                document.getElementById('m-tex').innerText = texture + '%';
+
+                let adviceText = '';
+                if (detectedSkinType === 'Hassasiyet') {
+                    adviceText = 'Deri bariyerinde hafif kızarıklık ve hassasiyet saptandı. Cica (Centella) ve Centella bazlı yatıştırıcı seriler önerilir.';
+                } else if (detectedSkinType === 'Yağlı') {
+                    adviceText = 'T bölgesinde sebum parlaklığı ve geniş gözenek eğilimi görüldü. Salisilik Asit (BHA) ve Niasinamid sebum dengesini optimize eder.';
+                } else if (detectedSkinType === 'Kuru') {
+                    adviceText = 'Ciltte nem bariyeri desteğine ihtiyaç tespit edildi. Seramid ve yoğun nemlendirici kremlerle rutini destekle.';
+                } else {
+                    adviceText = 'T bölgesi yağlanmaya, yanaklar ise kurumaya meyilli dengeli karma profil. C Vitamini ve hyalüronik asit ikilisi idealdir.';
+                }
+                document.getElementById('res-advice').innerText = adviceText;
+
+                currentScanResult = {
+                    skinType: detectedSkinType,
+                    goal: detectedGoal,
+                    metrics: { hydration, sebum, redness, texture }
+                };
+
+                document.getElementById('scan-result-card').style.display = 'block';
+                document.getElementById('btn-capture-scan').style.display = 'none';
+                document.getElementById('btn-accept-scan').style.display = 'flex';
+            }, 2100);
+        }
+
+        function applyScanResult() {
+            if (!currentScanResult) return;
+            
+            document.getElementById('reg-type').value = currentScanResult.skinType;
+            document.getElementById('reg-goal').value = currentScanResult.goal;
+
+            const badgeBox = document.getElementById('scan-badge-container');
+            const badgeText = document.getElementById('scan-badge-text');
+            badgeText.innerText = `📸 Kamera Analizi: ${currentScanResult.skinType} Cilt (${currentScanResult.goal})`;
+            badgeBox.style.display = 'block';
+
+            closeCameraModal();
+            showAlert('success', `✨ Cilt tipi "${currentScanResult.skinType}" olarak formunuza işlendi!`);
+        }
+
+        /* =========================================================
+           KAYIT VE GİRİŞ İŞLEMLERİ
+        ========================================================= */
+        async function handleRegister() {
+            const username = document.getElementById('reg-user').value.trim();
+            const password = document.getElementById('reg-pass').value;
+            const skinType = document.getElementById('reg-type').value;
+            const goal = document.getElementById('reg-goal').value;
+
+            if (!username || !password) return showAlert('error', 'Lütfen kullanıcı adı ve şifre girin.');
+            if (password.length < 4) return showAlert('error', 'Şifre en az 4 karakter olmalı.');
+
+            setBusy(true);
+            const passHash = await hashPassword(username, password);
+
+            if (CLOUD_API !== null) {
+                try {
+                    const res = await fetch(`${CLOUD_API}/api/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            username,
+                            password,
+                            skinType,
+                            goal,
+                            initialScan: currentScanResult ? currentScanResult.metrics : null
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        setBusy(false);
+                        return showAlert('error', data.detail || 'Kayıt işlemi başarısız.');
+                    }
+                    const serverUser = data.user || { username, skinType, goal };
+                    const users = getUsers().filter(u => !sameName(u.username, serverUser.username));
+                    users.push({
+                        username: serverUser.username,
+                        passHash,
+                        skinType: serverUser.skinType,
+                        goal: serverUser.goal,
+                        createdAt: Date.now(),
+                        initialScan: currentScanResult ? currentScanResult.metrics : null
+                    });
+                    saveUsers(users);
+                    localStorage.setItem('glow_auth_token', data.access_token);
+                    localStorage.setItem('glow_current_user', JSON.stringify(publicUser(serverUser)));
+                    setBusy(false);
+                    showAlert('success', 'Kayıt başarılı! Kişisel panelinize yönlendiriliyorsunuz...');
+                    setTimeout(() => { window.location.href = 'app.html'; }, 800);
+                    return;
+                } catch (netErr) {
+                    console.warn('Bulut kayıt ulaşılamadı, çevrimdışı moda geçiliyor:', netErr);
+                }
+            }
+
+            const users = getUsers();
+            if (users.find(u => sameName(u.username, username))) {
+                setBusy(false);
+                return showAlert('error', 'Bu kullanıcı adı zaten alınmış.');
+            }
+
+            const newUser = { 
+                username, 
+                passHash, 
+                skinType, 
+                goal, 
+                createdAt: Date.now(),
+                initialScan: currentScanResult ? currentScanResult.metrics : null
+            };
+            users.push(newUser);
+            saveUsers(users);
+            localStorage.removeItem('glow_auth_token');
+            localStorage.setItem('glow_current_user', JSON.stringify(publicUser(newUser)));
+            setBusy(false);
+
+            showAlert('success', 'Kayıt başarılı! Kişisel panelinize yönlendiriliyorsunuz...');
+            setTimeout(() => { window.location.href = 'app.html'; }, 800);
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('login-user').value.trim();
+            const password = document.getElementById('login-pass').value;
+
+            if (!username || !password) return showAlert('error', 'Lütfen kullanıcı adı ve şifrenizi girin.');
+
+            setBusy(true);
+            if (CLOUD_API !== null) {
+                try {
+                    const res = await fetch(`${CLOUD_API}/api/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        setBusy(false);
+                        return showAlert('error', data.detail || 'Hesap bulunamadı veya şifre hatalı!');
+                    }
+                    const serverUser = data.user || { username, skinType: 'Karma', goal: 'Leke & Aydınlatma' };
+                    const passHash = await hashPassword(serverUser.username, password);
+                    const users = getUsers().filter(u => !sameName(u.username, serverUser.username));
+                    users.push({
+                        username: serverUser.username,
+                        passHash,
+                        skinType: serverUser.skinType,
+                        goal: serverUser.goal,
+                        createdAt: Date.now()
+                    });
+                    saveUsers(users);
+                    localStorage.setItem('glow_auth_token', data.access_token);
+                    localStorage.setItem('glow_current_user', JSON.stringify(publicUser(serverUser)));
+                    setBusy(false);
+                    showAlert('success', 'Giriş başarılı! Yönlendiriliyorsunuz...');
+                    setTimeout(() => { window.location.href = 'app.html'; }, 800);
+                    return;
+                } catch (netErr) {
+                    console.warn('Bulut giriş ulaşılamadı, çevrimdışı moda geçiliyor:', netErr);
+                }
+            }
+
+            const users = getUsers();
+            const user = users.find(u => sameName(u.username, username));
+            let ok = false;
+            if (user) {
+                if (user.passHash) {
+                    ok = user.passHash === await hashPassword(user.username, password);
+                } else if (user.password !== undefined) {
+                    ok = user.password === password;
+                    if (ok) { user.passHash = await hashPassword(user.username, password); delete user.password; saveUsers(users); }
+                }
+            }
+            setBusy(false);
+
+            if (!ok) return showAlert('error', 'Hesap bulunamadı veya şifre hatalı!');
+
+            localStorage.removeItem('glow_auth_token');
+            localStorage.setItem('glow_current_user', JSON.stringify(publicUser(user)));
+            showAlert('success', 'Giriş başarılı! Yönlendiriliyorsunuz...');
+            setTimeout(() => { window.location.href = 'app.html'; }, 800);
+        }
+    </script>
+</body>
+</html>
